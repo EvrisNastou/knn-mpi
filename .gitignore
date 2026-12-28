@@ -19,7 +19,9 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# LaTeX build intermediates (scoped to doc/ so experiment *.log files are kept)
+# LaTeX sources and build intermediates (keep only compiled PDFs in doc/)
+doc/*.tex
+doc/Makefile
 doc/*.aux
 doc/*.log
 doc/*.toc
