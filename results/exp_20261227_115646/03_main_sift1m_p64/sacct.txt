@@ -1,0 +1,13 @@
+JobID                             JobName   NTasks  AllocCPUS    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- ---------- ---------- ---------- 
+2836406                03_main_sift1m_p64                 128   00:10:51               RUNNING 
+2836406.bat+                        batch        1        128   00:10:51               RUNNING 
+2836406.0                          part_1       64        128   00:02:29     88880K  COMPLETED 
+2836406.1                          part_1       64        128   00:02:28     89520K  COMPLETED 
+2836406.2                          part_1       64        128   00:00:08      3076K  COMPLETED 
+2836406.3                          part_2       64        128   00:01:22    243284K  COMPLETED 
+2836406.4                          part_2       64        128   00:01:22    242092K  COMPLETED 
+2836406.5                          part_2       64        128   00:00:07      3076K  COMPLETED 
+2836406.6                          part_3       64        128   00:01:23     96596K  COMPLETED 
+2836406.7                          part_3       64        128   00:01:22     94200K  COMPLETED 
+2836406.8                          part_3       64        128   00:00:06      3084K  COMPLETED 

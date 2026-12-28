@@ -1,0 +1,95 @@
+JobID                             JobName   NTasks  AllocCPUS    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- ---------- ---------- ---------- 
+2836403                      00_tune_tile                  32   00:01:54             COMPLETED 
+2836403.bat+                        batch        1         32   00:01:54        11M  COMPLETED 
+2836403.0                          part_1       16         32   00:00:20      3076K  COMPLETED 
+2836403.1                          part_1       16         32   00:00:17      3080K  COMPLETED 
+2836403.2                          part_1       16         32   00:00:17      3084K  COMPLETED 
+2836403.3                          part_1       16         32   00:00:18      3080K  COMPLETED 
+2836403.4                          part_1       16         32   00:00:18         3M  COMPLETED 
+2836403.5                          part_1       16         32   00:00:19      3104K  COMPLETED 
+2836404                 01_main_mnist_p64                 128   00:01:06             COMPLETED 
+2836404.bat+                        batch        1        128   00:01:06        11M  COMPLETED 
+2836404.0                          part_1       64        128   00:00:09      3076K  COMPLETED 
+2836404.1                          part_1       64        128   00:00:09      3088K  COMPLETED 
+2836404.2                          part_1       64        128   00:00:06      3076K  COMPLETED 
+2836404.3                          part_2       64        128   00:00:07      3084K  COMPLETED 
+2836404.4                          part_2       64        128   00:00:06      3080K  COMPLETED 
+2836404.5                          part_2       64        128   00:00:05      3076K  COMPLETED 
+2836404.6                          part_3       64        128   00:00:07      3076K  COMPLETED 
+2836404.7                          part_3       64        128   00:00:07      3088K  COMPLETED 
+2836404.8                          part_3       64        128   00:00:05      3084K  COMPLETED 
+2836405              02_main_personal_p64                 128   00:02:33             COMPLETED 
+2836405.bat+                        batch        1        128   00:02:33        11M  COMPLETED 
+2836405.0                          part_1       64        128   00:00:27      3088K  COMPLETED 
+2836405.1                          part_1       64        128   00:00:26      3076K  COMPLETED 
+2836405.2                          part_1       64        128   00:00:06      3080K  COMPLETED 
+2836405.3                          part_2       64        128   00:00:17      3076K  COMPLETED 
+2836405.4                          part_2       64        128   00:00:18      3076K  COMPLETED 
+2836405.5                          part_2       64        128   00:00:05      3084K  COMPLETED 
+2836405.6                          part_3       64        128   00:00:18      3076K  COMPLETED 
+2836405.7                          part_3       64        128   00:00:17      3080K  COMPLETED 
+2836405.8                          part_3       64        128   00:00:17      3076K  COMPLETED 
+2836406                03_main_sift1m_p64                 128   00:10:51             COMPLETED 
+2836406.bat+                        batch        1        128   00:10:51        11M  COMPLETED 
+2836406.0                          part_1       64        128   00:02:29     88880K  COMPLETED 
+2836406.1                          part_1       64        128   00:02:28     89520K  COMPLETED 
+2836406.2                          part_1       64        128   00:00:08      3076K  COMPLETED 
+2836406.3                          part_2       64        128   00:01:22    243284K  COMPLETED 
+2836406.4                          part_2       64        128   00:01:22    242092K  COMPLETED 
+2836406.5                          part_2       64        128   00:00:07      3076K  COMPLETED 
+2836406.6                          part_3       64        128   00:01:23     96596K  COMPLETED 
+2836406.7                          part_3       64        128   00:01:22     94200K  COMPLETED 
+2836406.8                          part_3       64        128   00:00:06      3084K  COMPLETED 
+2836407                     04_scaling_p8                  16   00:05:59             COMPLETED 
+2836407.bat+                        batch        1         16   00:05:59        11M  COMPLETED 
+2836407.0                          part_1        8         16   00:02:45    136788K  COMPLETED 
+2836407.1                          part_2        8         16   00:01:35    209512K  COMPLETED 
+2836407.2                          part_3        8         16   00:01:35    167944K  COMPLETED 
+2836408                    05_scaling_p16                  32   00:03:24             COMPLETED 
+2836408.bat+                        batch        1         32   00:03:24        11M  COMPLETED 
+2836408.0                          part_1       16         32   00:01:34     84816K  COMPLETED 
+2836408.1                          part_2       16         32   00:00:54    161608K  COMPLETED 
+2836408.2                          part_3       16         32   00:00:53    100116K  COMPLETED 
+2836409                    06_scaling_p32                  64   00:01:48             COMPLETED 
+2836409.bat+                        batch        1         64   00:01:48        10M  COMPLETED 
+2836409.0                          part_1       32         64   00:00:46     59536K  COMPLETED 
+2836409.1                          part_2       32         64   00:00:29      3108K  COMPLETED 
+2836409.2                          part_3       32         64   00:00:28      3084K  COMPLETED 
+2836410                      07_p1_p64_t0                 128   00:06:41             COMPLETED 
+2836410.bat+                        batch        1         96   00:06:41        10M  COMPLETED 
+2836410.0                          part_1       64        128   00:02:12        21M CANCELLED+ 
+2836410.1                          part_1       64        128   00:02:13        21M CANCELLED+ 
+2836410.2                          part_1       64        128   00:02:12        21M CANCELLED+ 
+2836411                     08_p1_p128_t0                 128   00:06:49             COMPLETED 
+2836411.bat+                        batch        1        104   00:06:49        11M  COMPLETED 
+2836411.0                          part_1      128        128   00:02:15        23M CANCELLED+ 
+2836411.1                          part_1      128        128   00:02:15        23M CANCELLED+ 
+2836411.2                          part_1      128        128   00:02:15        23M CANCELLED+ 
+2836412                     09_var_p3_p64                 128   00:11:07             COMPLETED 
+2836412.bat+                        batch        1        104   00:11:07        11M  COMPLETED 
+2836412.0                          part_3       64        128   00:02:13        21M CANCELLED+ 
+2836412.1                          part_3       64        128   00:02:13        21M CANCELLED+ 
+2836412.2                          part_3       64        128   00:02:12        21M CANCELLED+ 
+2836412.3                          part_3       64        128   00:02:12        21M CANCELLED+ 
+2836412.4                          part_3       64        128   00:02:13        21M CANCELLED+ 
+2836413                      10_gist1m_p3                 128   00:08:19             COMPLETED 
+2836413.bat+                        batch        1        128   00:08:19        11M  COMPLETED 
+2836413.0                          part_3       64        128   00:08:15    403044K  COMPLETED 
+2836853                      07_p1_p64_t0                 128   00:01:11             COMPLETED 
+2836853.bat+                        batch        1        128   00:01:11        11M  COMPLETED 
+2836853.0                          part_1       64        128   00:00:24      3076K  COMPLETED 
+2836853.1                          part_1       64        128   00:00:24      3076K  COMPLETED 
+2836853.2                          part_1       64        128   00:00:05      3076K  COMPLETED 
+2836854                     08_p1_p128_t0                 128   00:00:56             COMPLETED 
+2836854.bat+                        batch        1        128   00:00:56        11M  COMPLETED 
+2836854.0                          part_1      128        128   00:00:22      3472K  COMPLETED 
+2836854.1                          part_1      128        128   00:00:21      3468K  COMPLETED 
+2836854.2                          part_1      128        128   00:00:10      3468K  COMPLETED 
+2836855                     09_var_p3_p64                 128   00:01:29             COMPLETED 
+2836855.bat+                        batch        1        128   00:01:29        11M  COMPLETED 
+2836855.0                          part_3       64        128   00:00:18      3076K  COMPLETED 
+2836855.1                          part_3       64        128   00:00:17      3076K  COMPLETED 
+2836855.2                          part_3       64        128   00:00:17         3M  COMPLETED 
+2836855.3                          part_3       64        128   00:00:17      3076K  COMPLETED 
+2836855.4                          part_3       64        128   00:00:17      3076K  COMPLETED 

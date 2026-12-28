@@ -1,0 +1,13 @@
+dataset,part,p,data_buffers_MiB,knn_buffers_MiB,scratch_MiB,analytical_total_MiB,sacct_maxrss_MiB,sacct_note
+mnist,1,64,19.63,0.17,0.52,20.31,3.00,short_run_missed_by_slurm_30s_poll
+mnist,2,64,19.63,10.85,0.52,31.00,3.01,short_run_missed_by_slurm_30s_poll
+mnist,3,64,19.63,0.67,0.52,20.82,3.00,short_run_missed_by_slurm_30s_poll
+personal,1,64,12.00,1.25,0.62,13.88,3.02,short_run_missed_by_slurm_30s_poll
+personal,2,64,12.00,81.25,0.63,93.88,3.00,short_run_missed_by_slurm_30s_poll
+personal,3,64,12.00,5.00,0.63,17.63,3.00,short_run_missed_by_slurm_30s_poll
+sift1m,1,64,45.78,2.38,0.74,48.90,86.80,valid
+sift1m,2,64,45.78,154.97,0.74,201.49,237.58,valid
+sift1m,3,64,45.78,9.54,0.74,56.05,94.33,valid
+gist1m,1,64,343.32,2.38,0.74,346.45,,not_run
+gist1m,2,64,343.32,154.97,0.74,499.04,,not_run
+gist1m,3,64,343.32,9.54,0.74,353.60,393.60,valid

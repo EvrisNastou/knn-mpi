@@ -1,0 +1,4 @@
+job,step,data,part,p,thread,total,max_comp,max_wait,max_reduce,mode,tile
+2836853,0,personal,1,64,0,19.7496,19.6007,0.5632,0.0000,overlap,256
+2836853,1,personal,1,64,0,19.7869,19.6141,0.4841,0.0000,no-overlap,256
+2836853,2,personal,1,64,0,0.9673,0.0000,0.9672,0.0000,comm-only,256

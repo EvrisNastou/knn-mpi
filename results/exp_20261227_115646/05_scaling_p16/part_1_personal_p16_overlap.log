@@ -1,0 +1,3 @@
+part_1 [overlap] | data=personal n=524288 d=64 p=16 tile=256 thread=1 (provided=3)
+  total=92.1766 s | max_comp=92.1749 s | max_wait=17.2975 s | max_reduce=0.0000 s | avg_wait=3.9380 s
+CSV: 2836408,0,personal,1,16,1,92.1766,92.1749,17.2975,0.0000,overlap,256

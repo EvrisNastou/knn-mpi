@@ -1,0 +1,3 @@
+part_1 [comm-only] | data=personal n=524288 d=64 p=128 tile=256 thread=0 (provided=3)
+  total=1.7311 s | max_comp=0.0000 s | max_wait=1.7310 s | max_reduce=0.0000 s | avg_wait=1.6885 s
+CSV: 2836854,2,personal,1,128,0,1.7311,0.0000,1.7310,0.0000,comm-only,256

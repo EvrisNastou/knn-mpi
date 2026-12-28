@@ -1,0 +1,3 @@
+part_2 [no-overlap] | data=personal n=524288 d=64 p=64 tile=256 thread=1 (provided=3)
+  total=13.6211 s | max_comp=13.1205 s | max_wait=0.7257 s | max_reduce=0.5801 s | avg_wait=0.4960 s
+CSV: 2836405,4,personal,2,64,1,13.6211,13.1205,0.7257,0.5801,no-overlap,256

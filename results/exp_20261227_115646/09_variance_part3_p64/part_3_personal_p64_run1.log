@@ -1,0 +1,4 @@
+part_3 [overlap] | data=personal n=524288 d=64 p=64 tile=256 thread=1 (provided=3)
+  total=12.9277 s | max_comp=12.9227 s | max_wait=0.1443 s | max_reduce=0.1389 s | avg_wait=0.0062 s
+CSV: 2836855,0,personal,3,64,1,12.9277,12.9227,0.1443,0.1389,overlap,256
+  wrote /home/e/epnastou/knn-mpi/results/exp_20261227_115646/09_variance_part3_p64/knn-personal.mat

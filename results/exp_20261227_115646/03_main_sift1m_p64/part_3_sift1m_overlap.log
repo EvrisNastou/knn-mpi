@@ -1,0 +1,3 @@
+part_3 [overlap] | data=sift1m n=1000000 d=128 p=64 tile=256 thread=1 (provided=3)
+  total=77.9090 s | max_comp=77.8974 s | max_wait=0.9574 s | max_reduce=1.0087 s | avg_wait=0.0330 s
+CSV: 2836406,6,sift1m,3,64,1,77.9090,77.8974,0.9574,1.0087,overlap,256

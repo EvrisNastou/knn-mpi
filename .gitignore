@@ -1,6 +1,31 @@
+# Compiled binaries & object files
 starter/readdata
+src/part_1
+src/part_2
+src/part_3
+src/knn
 *.o
 *.out
-*.mat
 
+# Ignore all .mat files EXCEPT the root knn-personal.mat deliverable
+*.mat
+!/knn-personal.mat
+
+# Practice / local IDE / OS / Python cache
 practice/
+.clangd
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+
+# LaTeX build intermediates (scoped to doc/ so experiment *.log files are kept)
+doc/*.aux
+doc/*.log
+doc/*.toc
+doc/*.nav
+doc/*.snm
+doc/*.vrb
+doc/*.fls
+doc/*.fdb_latexmk
+doc/*.synctex.gz
