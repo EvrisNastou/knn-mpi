@@ -1,0 +1,7 @@
+JobID                             JobName   NTasks  AllocCPUS             NodeList    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- -------------------- ---------- ---------- ---------- 
+2842019                     08_p1_p128_t0                 128            cn[39,43]   00:00:43               RUNNING 
+2842019.bat+                        batch        1         64                 cn39   00:00:43               RUNNING 
+2842019.0                          part_1      128        128            cn[39,43]   00:00:17     21496K  COMPLETED 
+2842019.1                          part_1      128        128            cn[39,43]   00:00:17         3M  COMPLETED 
+2842019.2                          part_1      128        128            cn[39,43]   00:00:05      3076K  COMPLETED 

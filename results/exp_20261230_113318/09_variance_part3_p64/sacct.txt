@@ -1,0 +1,9 @@
+JobID                             JobName   NTasks  AllocCPUS             NodeList    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- -------------------- ---------- ---------- ---------- 
+2842020                     09_var_p3_p64                 128            cn[39,43]   00:01:20               RUNNING 
+2842020.bat+                        batch        1         64                 cn39   00:01:20               RUNNING 
+2842020.0                          part_3       64        128            cn[39,43]   00:00:16      3084K  COMPLETED 
+2842020.1                          part_3       64        128            cn[39,43]   00:00:15      3080K  COMPLETED 
+2842020.2                          part_3       64        128            cn[39,43]   00:00:15      3088K  COMPLETED 
+2842020.3                          part_3       64        128            cn[39,43]   00:00:15      3080K  COMPLETED 
+2842020.4                          part_3       64        128            cn[39,43]   00:00:15      3080K  COMPLETED 

@@ -1,0 +1,3 @@
+part_1 [overlap] | data=mnist n=70000 d=784 p=16 tile=512 thread=1 (provided=3)
+  total=13.7560 s | max_comp=13.7551 s | max_wait=0.0003 s | max_reduce=0.0000 s | avg_wait=0.0002 s
+CSV: 2841851,2,mnist,1,16,1,13.7560,13.7551,0.0003,0.0000,overlap,512

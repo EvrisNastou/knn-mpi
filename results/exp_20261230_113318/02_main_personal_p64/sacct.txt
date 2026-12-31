@@ -1,0 +1,13 @@
+JobID                             JobName   NTasks  AllocCPUS             NodeList    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- -------------------- ---------- ---------- ---------- 
+2842015              02_main_personal_p64                 128            cn[39,41]   00:02:10               RUNNING 
+2842015.bat+                        batch        1         64                 cn39   00:02:10               RUNNING 
+2842015.0                          part_1       64        128            cn[39,41]   00:00:26      3084K  COMPLETED 
+2842015.1                          part_1       64        128            cn[39,41]   00:00:26      3096K  COMPLETED 
+2842015.2                          part_1       64        128            cn[39,41]   00:00:03      3112K  COMPLETED 
+2842015.3                          part_2       64        128            cn[39,41]   00:00:16      3104K  COMPLETED 
+2842015.4                          part_2       64        128            cn[39,41]   00:00:17      3080K  COMPLETED 
+2842015.5                          part_2       64        128            cn[39,41]   00:00:03      3084K  COMPLETED 
+2842015.6                          part_3       64        128            cn[39,41]   00:00:16      3084K  COMPLETED 
+2842015.7                          part_3       64        128            cn[39,41]   00:00:16         3M  COMPLETED 
+2842015.8                          part_3       64        128            cn[39,41]   00:00:03      3108K  COMPLETED 

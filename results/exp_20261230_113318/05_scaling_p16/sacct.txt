@@ -1,0 +1,7 @@
+JobID                             JobName   NTasks  AllocCPUS             NodeList    Elapsed     MaxRSS      State 
+------------ ---------------------------- -------- ---------- -------------------- ---------- ---------- ---------- 
+2841856                    05_scaling_p16                  32            cn[37,44]   00:02:59               RUNNING 
+2841856.bat+                        batch        1         16                 cn37   00:02:59               RUNNING 
+2841856.0                          part_1       16         32            cn[37,44]   00:01:20     83392K  COMPLETED 
+2841856.1                          part_2       16         32            cn[37,44]   00:00:47    164.50M  COMPLETED 
+2841856.2                          part_3       16         32            cn[37,44]   00:00:47    107000K  COMPLETED 

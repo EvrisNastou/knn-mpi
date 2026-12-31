@@ -1,0 +1,6 @@
+job,step,data,part,p,thread,total,max_comp,max_wait,max_reduce,mode,tile
+2842020,0,personal,3,64,1,12.8662,12.8581,0.0121,0.1131,overlap,256
+2842020,1,personal,3,64,1,12.8531,12.8450,0.0026,0.1009,overlap,256
+2842020,2,personal,3,64,1,12.8378,12.8308,0.0023,0.1067,overlap,256
+2842020,3,personal,3,64,1,12.8561,12.8490,0.0029,0.1217,overlap,256
+2842020,4,personal,3,64,1,12.9011,12.8932,0.0029,0.1315,overlap,256

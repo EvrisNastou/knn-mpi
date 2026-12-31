@@ -32,6 +32,7 @@ AEM=""
 SKIP_GIST=0
 DRY_RUN=0
 RESULTS_DIR=""
+NODES=2
 
 usage() {
   cat <<EOF
@@ -41,6 +42,7 @@ Arguments:
   <AEM>           Your student ID number (used as seed for the personal dataset)
 
 Options:
+  --nodes N       Number of nodes to span per job (default: 2; use 0 to let Slurm decide)
   --skip-gist     Do not submit the gist1m job (useful for testing first)
   --dry-run       Generate all sbatch scripts and directories without calling sbatch
   --out-dir DIR   Custom results directory (default: knn-mpi/results/exp_<timestamp>)
@@ -50,6 +52,7 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --nodes)     NODES="$2"; shift 2 ;;
     --skip-gist) SKIP_GIST=1; shift ;;
     --dry-run)   DRY_RUN=1; shift ;;
     --out-dir)   RESULTS_DIR="$2"; shift 2 ;;
@@ -70,6 +73,27 @@ if [[ -z "$AEM" || ! "$AEM" =~ ^[0-9]+$ ]]; then
   usage
   exit 1
 fi
+
+if [[ ! "$NODES" =~ ^[0-9]+$ ]]; then
+  echo "Error: --nodes must be a non-negative integer." >&2
+  exit 1
+fi
+
+if [[ "$NODES" -gt 0 ]] && (( 8 % NODES != 0 )); then
+  echo "Error: --nodes ($NODES) must divide 8 (so all p in {8,16,32,64,128} split evenly across nodes)." >&2
+  exit 1
+fi
+
+# Helper to emit #SBATCH node placement lines for a given ntasks
+node_sbatch_lines() {
+  local ntasks="$1"
+  if [[ "$NODES" -gt 0 ]]; then
+    local per_node=$((ntasks / NODES))
+    printf '#SBATCH --nodes=%d\n#SBATCH --ntasks=%d\n#SBATCH --ntasks-per-node=%d' "$NODES" "$ntasks" "$per_node"
+  else
+    printf '#SBATCH --ntasks=%d' "$ntasks"
+  fi
+}
 
 # Verify binaries exist (skip check only if --dry-run)
 if [[ "$DRY_RUN" -eq 0 ]]; then
@@ -110,7 +134,7 @@ run_step() {
 
 save_sacct() {
   sleep 2
-  sacct -j "$SLURM_JOB_ID" -o JobID,JobName%28,NTasks,AllocCPUS,Elapsed,MaxRSS,State \
+  sacct -j "$SLURM_JOB_ID" -o JobID,JobName%28,NTasks,AllocCPUS,NodeList%20,Elapsed,MaxRSS,State \
     | tee "$EXP_DIR/sacct.txt"
 }
 
@@ -137,7 +161,8 @@ cat > "$JOBS_DIR/00_tune_tile.sh" <<EOF
 #!/bin/bash -l
 #SBATCH --job-name=00_tune_tile
 #SBATCH --partition=rome
-#SBATCH --ntasks=16
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 16)
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=00:15:00
@@ -145,6 +170,8 @@ cat > "$JOBS_DIR/00_tune_tile.sh" <<EOF
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=1
 
 SRC_DIR="$SCRIPT_DIR"
@@ -204,7 +231,8 @@ write_main_dataset_job() {
 #!/bin/bash -l
 #SBATCH --job-name=$job_name
 #SBATCH --partition=rome
-#SBATCH --ntasks=64
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 64)
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=$walltime
@@ -212,6 +240,8 @@ write_main_dataset_job() {
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=1
 
 SRC_DIR="$SCRIPT_DIR"
@@ -252,7 +282,8 @@ write_scaling_job() {
 #!/bin/bash -l
 #SBATCH --job-name=$job_name
 #SBATCH --partition=rome
-#SBATCH --ntasks=$ntasks
+#SBATCH --exclude=cn48
+$(node_sbatch_lines "$ntasks")
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=$walltime
@@ -260,6 +291,8 @@ write_scaling_job() {
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=1
 
 SRC_DIR="$SCRIPT_DIR"
@@ -292,7 +325,8 @@ cat > "$JOBS_DIR/07_p1_128cores_p64_nothread.sh" <<EOF
 #!/bin/bash -l
 #SBATCH --job-name=07_p1_p64_t0
 #SBATCH --partition=rome
-#SBATCH --ntasks=64
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 64)
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=00:15:00
@@ -300,6 +334,8 @@ cat > "$JOBS_DIR/07_p1_128cores_p64_nothread.sh" <<EOF
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=0
 
 SRC_DIR="$SCRIPT_DIR"
@@ -327,7 +363,8 @@ cat > "$JOBS_DIR/08_p1_128cores_p128_nothread.sh" <<EOF
 #!/bin/bash -l
 #SBATCH --job-name=08_p1_p128_t0
 #SBATCH --partition=rome
-#SBATCH --ntasks=128
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 128)
 #SBATCH --cpus-per-task=1
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=00:15:00
@@ -335,6 +372,8 @@ cat > "$JOBS_DIR/08_p1_128cores_p128_nothread.sh" <<EOF
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=0
 
 SRC_DIR="$SCRIPT_DIR"
@@ -362,7 +401,8 @@ cat > "$JOBS_DIR/09_variance_part3_p64.sh" <<EOF
 #!/bin/bash -l
 #SBATCH --job-name=09_var_p3_p64
 #SBATCH --partition=rome
-#SBATCH --ntasks=64
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 64)
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=00:20:00
@@ -370,6 +410,8 @@ cat > "$JOBS_DIR/09_variance_part3_p64.sh" <<EOF
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=1
 
 SRC_DIR="$SCRIPT_DIR"
@@ -400,7 +442,8 @@ cat > "$JOBS_DIR/10_gist1m_part3_p64.sh" <<EOF
 #!/bin/bash -l
 #SBATCH --job-name=10_gist1m_p3
 #SBATCH --partition=rome
-#SBATCH --ntasks=64
+#SBATCH --exclude=cn48
+$(node_sbatch_lines 64)
 #SBATCH --cpus-per-task=2
 #SBATCH --mem-per-cpu=1G
 #SBATCH --time=00:45:00
@@ -408,6 +451,8 @@ cat > "$JOBS_DIR/10_gist1m_part3_p64.sh" <<EOF
 
 set -o pipefail
 source "$ENV_SCRIPT"
+export UCX_TLS=tcp,sm,self
+export UCX_NET_DEVICES=ens10f0np0,bond0
 export MPIR_CVAR_ASYNC_PROGRESS=1
 
 SRC_DIR="$SCRIPT_DIR"
@@ -448,7 +493,7 @@ echo "Combined CSV written to: $MASTER_CSV ($(($(wc -l < "$MASTER_CSV") - 1)) ro
 
 if [[ -f "$DIR/job_ids.txt" ]] && command -v sacct >/dev/null 2>&1; then
   JOB_LIST="$(paste -sd, "$DIR/job_ids.txt")"
-  sacct -j "$JOB_LIST" -o JobID,JobName%28,NTasks,AllocCPUS,Elapsed,MaxRSS,State > "$MEM_OUT"
+  sacct -j "$JOB_LIST" -o JobID,JobName%28,NTasks,AllocCPUS,NodeList%20,Elapsed,MaxRSS,State > "$MEM_OUT"
   echo "Memory & accounting summary written to: $MEM_OUT"
 else
   {
@@ -485,6 +530,7 @@ fi
 
 echo "Results directory: $RESULTS_DIR"
 echo "AEM:               $AEM"
+echo "Nodes per job:     $([[ "$NODES" -gt 0 ]] && echo "$NODES (explicit multi-node)" || echo "auto (Slurm decides)")"
 echo "Skip gist1m:       $SKIP_GIST"
 echo ""
 

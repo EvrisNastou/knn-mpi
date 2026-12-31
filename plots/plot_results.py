@@ -4,7 +4,7 @@ plot_results.py -- Generates all analysis plots and summary tables for HW2 (all-
 
 Reads:
   - times.csv (default: ./times.csv)
-  - results/exp_20261227_115646/memory_summary.txt (if present, for measured Slurm MaxRSS)
+  - results/exp_20261230_113318/memory_summary.txt (if present, for measured Slurm MaxRSS)
 
 Produces (in ./plots/ by default):
   1. 01_parts_comparison.png            -- Comparison of Parts 1, 2, 3 across MNIST, Personal, SIFT1M (p=64)
@@ -213,7 +213,7 @@ def plot_parts_comparison(rows, out_dir: Path):
     plot_datasets = ["mnist", "personal", "sift1m", "gist1m"]
     fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.8))
     fig.suptitle(
-        "Comparison of Parts 1, 2, and 3 (p = 64, 2 cores/proc, progress thread ON, overlap, tile = 256)",
+        "Comparison of Parts 1, 2, and 3 (p = 64, 2 nodes, 2 cores/proc, thread ON, overlap, tile = 256)",
         fontsize=12.5, fontweight="bold", y=1.01
     )
 
@@ -326,14 +326,14 @@ def plot_overlap_and_128core_tradeoff(rows, out_dir: Path):
                 fontweight="bold" if mode == "overlap" else "normal"
             )
 
-    ax1.set_title("128-Core Tradeoff (Personal Dataset, Part 1)")
+    ax1.set_title("128-Core Tradeoff (Personal Dataset, Part 1, 2 Nodes)")
     ax1.set_ylabel("Total Execution Time (seconds)")
     ax1.set_xticks(x)
     ax1.set_xticklabels([c[0] for c in configs])
-    ax1.set_ylim(0, 27.5)
+    ax1.set_ylim(0, 28.5)
     ax1.legend(loc="upper right", frameon=True, framealpha=0.92)
 
-    # --- Right Panel: Exposed Communication Wait (Overlap vs No-Overlap vs Comm-Only) ---
+    # --- Right Panel: Critical-Path Exposed Communication (T_total - max_comp) vs Pure Comm ---
     overlap_cases = [
         ("MNIST\n(64p, t=1)",     "mnist",    1, 64,  1),
         ("Personal\n(64p, t=1)",  "personal", 1, 64,  1),
@@ -346,42 +346,43 @@ def plot_overlap_and_128core_tradeoff(rows, out_dir: Path):
     w2 = 0.25
 
     comm_only_vals = []
-    no_ov_wait_vals = []
-    ov_wait_vals = []
+    no_ov_exp_vals = []
+    ov_exp_vals = []
 
     for _, ds, part_val, p_val, t_val in overlap_cases:
         r_co = find_row(rows, data=ds, part=part_val, p=p_val, thread=t_val, mode="comm-only")[0]
         r_no = find_row(rows, data=ds, part=part_val, p=p_val, thread=t_val, mode="no-overlap")[0]
         r_ov = find_row(rows, data=ds, part=part_val, p=p_val, thread=t_val, mode="overlap")[0]
         comm_only_vals.append(r_co["total"])
-        no_ov_wait_vals.append(r_no["max_wait"])
-        ov_wait_vals.append(r_ov["max_wait"])
+        no_ov_exp_vals.append(max(0.0, r_no["total"] - r_no["max_comp"]))
+        ov_exp_vals.append(max(0.0, r_ov["total"] - r_ov["max_comp"]))
 
     ax2.bar(x2 - w2, comm_only_vals, width=w2, label="Comm-Only (pure T_comm)",
             color=COLORS["comm-only"], edgecolor="#1F2937", linewidth=0.6, zorder=3)
-    ax2.bar(x2,      no_ov_wait_vals, width=w2, label="No-Overlap (max_wait)",
+    ax2.bar(x2,      no_ov_exp_vals, width=w2, label="No-Overlap (T_total - max_comp)",
             color=COLORS["no-overlap"], edgecolor="#1F2937", linewidth=0.6, zorder=3)
-    ax2.bar(x2 + w2, ov_wait_vals,    width=w2, label="Overlap (max_wait)",
+    ax2.bar(x2 + w2, ov_exp_vals,    width=w2, label="Overlap (T_total - max_comp)",
             color=COLORS["overlap"], edgecolor="#1F2937", linewidth=0.6, zorder=3)
 
-    # Annotate wait times and % hidden relative to comm-only
-    for i, (co, no_w, ov_w) in enumerate(zip(comm_only_vals, no_ov_wait_vals, ov_wait_vals)):
-        hidden_pct = max(0.0, (1.0 - ov_w / co) * 100.0) if co > 0 else 0.0
-        ax2.text(x2[i] - w2, co + 0.08, f"{co:.2f}", ha="center", va="bottom", fontsize=7.8)
-        ax2.text(x2[i],      no_w + 0.08, f"{no_w:.2f}", ha="center", va="bottom", fontsize=7.8)
-        ax2.text(x2[i] + w2, ov_w + 0.08, f"{ov_w:.2f}\n({hidden_pct:.0f}%)",
+    ymax2 = max(max(comm_only_vals), max(no_ov_exp_vals), max(ov_exp_vals)) * 1.32
+    # Annotate exposed comm and % hidden relative to comm-only
+    for i, (co, no_e, ov_e) in enumerate(zip(comm_only_vals, no_ov_exp_vals, ov_exp_vals)):
+        hidden_pct = max(0.0, (1.0 - ov_e / co) * 100.0) if co > 0 else 0.0
+        ax2.text(x2[i] - w2, co + ymax2 * 0.015, f"{co:.2f}", ha="center", va="bottom", fontsize=7.8)
+        ax2.text(x2[i],      no_e + ymax2 * 0.015, f"{no_e:.2f}", ha="center", va="bottom", fontsize=7.8)
+        ax2.text(x2[i] + w2, ov_e + ymax2 * 0.015, f"{ov_e:.2f}\n({hidden_pct:.0f}%)",
                  ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=COLORS["overlap"])
 
     ax2.axvline(2.5, color="#9CA3AF", linestyle=":", linewidth=1.2)
-    ax2.text(1.0, 4.95, "Progress Thread ON (t=1)", ha="center", fontsize=8.8, color="#065F46", fontweight="bold")
-    ax2.text(3.5, 4.95, "Thread OFF (t=0)", ha="center", fontsize=8.8, color="#991B1B", fontweight="bold")
+    ax2.text(1.0, ymax2 * 0.92, "Progress Thread ON (t=1)", ha="center", fontsize=8.8, color="#065F46", fontweight="bold")
+    ax2.text(3.5, ymax2 * 0.92, "Thread OFF (t=0)", ha="center", fontsize=8.8, color="#991B1B", fontweight="bold")
 
-    ax2.set_title("Exposed Communication Wait vs. Pure Comm (% Hidden)")
-    ax2.set_ylabel("Communication / Wait Time (seconds)")
+    ax2.set_title("Critical-Path Exposed Comm vs. Pure Comm (% Hidden)")
+    ax2.set_ylabel("Communication / Exposed Overhead (seconds)")
     ax2.set_xticks(x2)
     ax2.set_xticklabels([c[0] for c in overlap_cases])
-    ax2.set_ylim(0, 5.35)
-    ax2.legend(loc="upper right", bbox_to_anchor=(0.99, 0.89), frameon=True, framealpha=0.92)
+    ax2.set_ylim(0, ymax2)
+    ax2.legend(loc="upper right", bbox_to_anchor=(0.99, 0.87), frameon=True, framealpha=0.92)
 
     plt.tight_layout()
     out_path = out_dir / "02_overlap_and_128core_tradeoff.png"
@@ -400,7 +401,7 @@ def plot_scaling_and_speedup(rows, out_dir: Path):
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.0))
     fig.suptitle(
-        "Strong Scaling & Parallel Speedup (Personal Dataset, 2 cores/proc, progress thread ON)",
+        "Strong Scaling & Parallel Speedup (Personal Dataset, 2 nodes, 2 cores/proc, thread ON)",
         fontsize=12.5, fontweight="bold", y=1.01
     )
 
@@ -652,7 +653,10 @@ def plot_memory_comparison(rows, sacct_mem, out_dir: Path):
     ax2.set_xticklabels([c[0] for c in val_cases])
     ax2.set_ylim(0, 455)
     ax2.legend(handles=handles, loc="upper right", frameon=True, framealpha=0.92, fontsize=8.3)
-    ax2.text(0.01, -0.15, "*GIST1M: only Part 3 was executed on the cluster (measured MaxRSS = 394 MiB vs 353 MiB heap)",
+    gist_runs = find_row(rows, data="gist1m", part=3, p=64, thread=1, mode="overlap")
+    gist_rss = sacct_mem.get((gist_runs[0]["job"], gist_runs[0]["step"]), {}).get("max_rss_mib", 0.0) if gist_runs else 0.0
+    gist_ana = analytical_memory_mib("gist1m", 3, p=64)["total_mib"]
+    ax2.text(0.01, -0.15, f"*GIST1M: only Part 3 was executed on the cluster (measured MaxRSS = {gist_rss:.0f} MiB vs {gist_ana:.0f} MiB heap)",
              transform=ax2.transAxes, fontsize=7.6, color="#4B5563", style="italic")
 
     plt.tight_layout()
@@ -684,19 +688,23 @@ def print_summary_tables(rows, mem_table):
         tg = gist_runs[0]["total"]
         print(f"{'gist1m':<12} {'-':>12} {'-':>12} {tg:>12.4f} {'-':>9} {'-':>9} {'381.0':>10}")
 
-    # Variance of Part 3 (5 runs on personal)
-    var_runs = [r["total"] for r in rows if r["job"] == 2836855]
+    # Variance of Part 3 (5 runs on personal: job with 5 identical personal/part=3/p=64 rows)
+    by_job = {}
+    for r in rows:
+        if r["data"] == "personal" and r["part"] == 3 and r["p"] == 64 and r["thread"] == 1 and r["mode"] == "overlap":
+            by_job.setdefault(r["job"], []).append(r["total"])
+    var_runs = next((v for v in by_job.values() if len(v) >= 5), [])
     if var_runs:
-        print(f"\nPart 3 Variance (Personal, p=64, 5 runs): "
+        print(f"\nPart 3 Variance (Personal, p=64, {len(var_runs)} runs): "
               f"mean={np.mean(var_runs):.4f}s, std={np.std(var_runs, ddof=1):.4f}s, "
               f"min={np.min(var_runs):.4f}s, max={np.max(var_runs):.4f}s "
               f"(CV={np.std(var_runs, ddof=1)/np.mean(var_runs)*100:.2f}%)")
 
-    print("\n" + "=" * 86)
+    print("\n" + "=" * 92)
     print("2. COMMUNICATION OVERLAP & 128-CORE TRADEOFF (Part 1, Personal)")
-    print("=" * 86)
-    print(f"{'Config':<22} {'Overlap(s)':>11} {'No-Ov(s)':>10} {'CommOnly(s)':>12} {'Ov Wait(s)':>11} {'NoOv Wait(s)':>13} {'Hidden %':>9}")
-    print("-" * 86)
+    print("=" * 92)
+    print(f"{'Config':<22} {'Overlap(s)':>11} {'No-Ov(s)':>10} {'CommOnly(s)':>12} {'Ov Exp(s)':>11} {'NoOv Exp(s)':>13} {'Hidden %':>9}")
+    print("-" * 92)
     for label, p_val, t_val in [
         ("p=64, 2c, thread=1", 64, 1),
         ("p=64, 2c, thread=0", 64, 0),
@@ -705,9 +713,11 @@ def print_summary_tables(rows, mem_table):
         ro = find_row(rows, data="personal", part=1, p=p_val, thread=t_val, mode="overlap")[0]
         rn = find_row(rows, data="personal", part=1, p=p_val, thread=t_val, mode="no-overlap")[0]
         rc = find_row(rows, data="personal", part=1, p=p_val, thread=t_val, mode="comm-only")[0]
-        hidden = max(0.0, (1.0 - ro["max_wait"] / rc["total"]) * 100.0)
+        ov_exp = max(0.0, ro["total"] - ro["max_comp"])
+        no_exp = max(0.0, rn["total"] - rn["max_comp"])
+        hidden = max(0.0, (1.0 - ov_exp / rc["total"]) * 100.0)
         print(f"{label:<22} {ro['total']:>11.4f} {rn['total']:>10.4f} {rc['total']:>12.4f} "
-              f"{ro['max_wait']:>11.4f} {rn['max_wait']:>13.4f} {hidden:>8.1f}%")
+              f"{ov_exp:>11.4f} {no_exp:>13.4f} {hidden:>8.1f}%")
 
     print("\n" + "=" * 86)
     print("3. STRONG SCALING & SPEEDUP (Personal, thread = 1, overlap)")
@@ -748,7 +758,7 @@ def main():
     script_dir = Path(__file__).resolve().parent
     repo_dir = script_dir.parent if script_dir.name == "plots" else script_dir
     default_csv = repo_dir / "times.csv"
-    default_mem = repo_dir / "results" / "exp_20261227_115646" / "memory_summary.txt"
+    default_mem = repo_dir / "results" / "exp_20261230_113318" / "memory_summary.txt"
     default_out = repo_dir / "plots"
 
     parser = argparse.ArgumentParser(description="Generate HW2 all-kNN plots and memory tables.")
